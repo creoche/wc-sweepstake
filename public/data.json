@@ -1,0 +1,21 @@
+{
+  "publishedAt": null,
+  "participants": [],
+  "teams": [],
+  "assignments": {},
+  "excludedTeams": [],
+  "matches": [],
+  "scoring": {
+    "groupWin": 1,
+    "groupDraw": 0.5,
+    "r32": 2,
+    "r16": 3,
+    "qf": 5,
+    "sf": 8,
+    "final": 12,
+    "winner": 20
+  },
+  "coinFlipResults": {},
+  "drawComplete": false,
+  "lastSync": null
+}
