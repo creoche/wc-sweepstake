@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import { useStore } from '../lib/store.jsx';
+import Flag from '../components/Flag.jsx';
 
 const STAGE_LABEL = ['Group', 'R32', 'R16', 'QF', 'SF', 'Final', 'Champion'];
 
@@ -147,8 +148,9 @@ export default function Dashboard() {
                   <td>
                     <div className="flex flex-wrap gap-1 max-w-md">
                       {r.teams.map(t => (
-                        <span key={t.name} className={t.alive ? 'badge-alive' : 'badge-out'}>
-                          {t.flag} {t.name}
+                        <span key={t.name} className={`inline-flex items-center gap-1 ${t.alive ? 'badge-alive' : 'badge-out'}`}>
+                          <Flag flag={t.flag} name={t.name} w={20} style={{ height: '0.9em', width: 'auto' }} />
+                          {t.name}
                         </span>
                       ))}
                     </div>

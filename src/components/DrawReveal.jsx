@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
+import Flag from './Flag.jsx';
 
 const POT_LABEL = { 1: 'Pot 1 · Top seed', 2: 'Pot 2', 3: 'Pot 3', 4: 'Pot 4' };
 
@@ -86,7 +87,9 @@ export default function DrawReveal({ picks, participants, onComplete, onCancel }
               · · ·  who gets  · · ·
             </div>
 
-            <div className="reveal-flag text-7xl mb-2 leading-none">{pick.team.flag}</div>
+            <div className="reveal-flag mb-2 leading-none flex justify-center">
+              <Flag flag={pick.team.flag} name={pick.team.name} w={160} style={{ height: '4rem', width: 'auto' }} />
+            </div>
             <div className="reveal-team text-3xl font-extrabold tracking-tight">
               {pick.team.name}
             </div>

@@ -2,9 +2,63 @@ import { createContext, useContext, useEffect, useMemo, useReducer, useRef } fro
 import { DEFAULT_TEAMS, DEFAULT_SCORING } from '../data/teams.js';
 import { loadState, saveState } from './storage.js';
 import { computeScoreboard, computePrizes } from './scoring.js';
-import { fetchSeason, fetchLive, mergeMatches } from './footballApi.js';
+import { fetchSeason, fetchLive, mergeMatches, canonName } from './footballApi.js';
 import { useShareMode } from './shareMode.js';
 import { useInstance, rememberInstance } from './instance.js';
+
+// 2026 WC late-qualifying corrections. Teams replaced after the original instance
+// was created — owner of each removed team automatically inherits the replacement.
+// Safe to leave indefinitely: it's a no-op once a state has been migrated.
+const TEAM_SWAPS_2026 = {
+  'Denmark':  { name: 'Sweden',                 flag: '🇸🇪', pot: 3 },
+  'Jamaica':  { name: 'Czech Republic',         flag: '🇨🇿', pot: 4 },
+  'Suriname': { name: 'Türkiye',                flag: '🇹🇷', pot: 4 },
+  'Bolivia':  { name: 'Bosnia and Herzegovina', flag: '🇧🇦', pot: 4 },
+};
+const FLAG_FIXES_2026 = {
+  'England': '🏴󠁧󠁢󠁥󠁮󠁧󠁿',
+};
+function migrateTeam(t) {
+  if (!t?.name) return t;
+  const swap = TEAM_SWAPS_2026[t.name];
+  if (swap) return swap;
+  const flag = FLAG_FIXES_2026[t.name];
+  if (flag && t.flag !== flag) return { ...t, flag };
+  return t;
+}
+function migrateMatch(m) {
+  if (!m) return m;
+  const home = canonName(m.home);
+  const away = canonName(m.away);
+  if (home === m.home && away === m.away) return m;
+  return { ...m, home, away };
+}
+function dedupeMatches(matches) {
+  const byKey = new Map();
+  for (const m of matches) {
+    const key = `${m.stage}:${[m.home, m.away].sort().join('|')}`;
+    const existing = byKey.get(key);
+    // Prefer manually-edited entries; otherwise keep the first occurrence.
+    if (!existing || (m.manualOverride && !existing.manualOverride)) {
+      byKey.set(key, m);
+    }
+  }
+  return Array.from(byKey.values());
+}
+function migratePayload(payload) {
+  if (!payload) return payload;
+  const out = { ...payload };
+  if (Array.isArray(payload.teams)) out.teams = payload.teams.map(migrateTeam);
+  if (Array.isArray(payload.excludedTeams)) out.excludedTeams = payload.excludedTeams.map(migrateTeam);
+  if (Array.isArray(payload.matches)) out.matches = dedupeMatches(payload.matches.map(migrateMatch));
+  if (payload.assignments) {
+    out.assignments = {};
+    for (const [pid, ts] of Object.entries(payload.assignments)) {
+      out.assignments[pid] = (ts || []).map(migrateTeam);
+    }
+  }
+  return out;
+}
 
 const initialState = {
   participants: [],
@@ -23,7 +77,7 @@ const initialState = {
 function reducer(state, action) {
   switch (action.type) {
     case 'HYDRATE':
-      return { ...state, ...action.payload };
+      return { ...state, ...migratePayload(action.payload) };
     case 'ADD_PARTICIPANT':
       return { ...state, participants: [...state.participants, action.payload] };
     case 'REMOVE_PARTICIPANT': {
@@ -79,7 +133,7 @@ function reducer(state, action) {
     case 'TOGGLE_API':
       return { ...state, apiEnabled: !state.apiEnabled };
     case 'IMPORT':
-      return { ...initialState, ...action.payload };
+      return { ...initialState, ...migratePayload(action.payload) };
     case 'MARK_PUBLISHED':
       return { ...state, snapshotPublishedAt: action.at };
     case 'RESET_ALL':
@@ -208,6 +262,18 @@ export function StoreProvider({ children }) {
     dispatch({ type: 'MARK_PUBLISHED', at: snapshot.publishedAt });
   }
 
+  async function loadFromCloud() {
+    const qs = `instance=${encodeURIComponent(instance)}&t=${Date.now()}`;
+    const res = await fetch(`/api/snapshot?${qs}`, { cache: 'no-store' });
+    if (!res.ok) {
+      const err = await res.json().catch(() => ({}));
+      throw new Error(err.error || `No snapshot found (HTTP ${res.status})`);
+    }
+    const data = await res.json();
+    dispatch({ type: 'HYDRATE', payload: data });
+    return data;
+  }
+
   async function publishToCloud(token) {
     const snapshot = buildPublicSnapshot(state);
     const res = await fetch(`/api/publish?instance=${encodeURIComponent(instance)}`, {
@@ -236,7 +302,7 @@ export function StoreProvider({ children }) {
     [scoreboard, state.matches, state.coinFlipResults]
   );
 
-  const value = { state, dispatch, scoreboard, prizes, shareMode, instance, publishSnapshot, publishToCloud };
+  const value = { state, dispatch, scoreboard, prizes, shareMode, instance, publishSnapshot, publishToCloud, loadFromCloud };
   return <StoreContext.Provider value={value}>{children}</StoreContext.Provider>;
 }
 

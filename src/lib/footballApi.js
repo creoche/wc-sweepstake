@@ -21,18 +21,29 @@ const NAME_MAP = {
   'USA': 'United States',
   'Korea Republic': 'South Korea',
   'IR Iran': 'Iran',
-  'Türkiye': 'Turkey',
-  'Czech Republic': 'Czechia',
+  'Turkey': 'Türkiye',
+  'Czechia': 'Czech Republic',
+  'Ivory Coast': "Côte d'Ivoire",
+  "Cote d'Ivoire": "Côte d'Ivoire",
+  'Bosnia-Herzegovina': 'Bosnia and Herzegovina',
+  'Bosnia & Herzegovina': 'Bosnia and Herzegovina',
 };
-function canonName(name) {
+export function canonName(name) {
   return NAME_MAP[name] || name;
 }
 
 // Full 2026 schedule (past + upcoming). Populated as TheSportsDB publishes it.
+// The season endpoint lags behind the per-round endpoints (e.g. season may show
+// 15 of 24 round-1 fixtures while eventsround returns all 24), so we merge both
+// and dedupe downstream in mergeMatches.
 export async function fetchSeason() {
-  const data = await safeFetch(`${BASE}/eventsseason.php?id=${LEAGUE_ID}&s=${SEASON}`);
-  if (!data?.events) return [];
-  return data.events.map(toMatch).filter(Boolean);
+  const seasonReq = safeFetch(`${BASE}/eventsseason.php?id=${LEAGUE_ID}&s=${SEASON}`);
+  const roundReqs = [1, 2, 3].map(r =>
+    safeFetch(`${BASE}/eventsround.php?id=${LEAGUE_ID}&r=${r}&s=${SEASON}`)
+  );
+  const responses = await Promise.all([seasonReq, ...roundReqs]);
+  const events = responses.flatMap(d => d?.events || []);
+  return events.map(toMatch).filter(Boolean);
 }
 
 export async function fetchLive() {

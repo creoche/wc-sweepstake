@@ -164,8 +164,35 @@ function AddMatch({ onAdd }) {
   );
 }
 
+function LoadFromCloudButton({ loadFromCloud, instance }) {
+  const [status, setStatus] = useState({ kind: 'idle' });
+  async function load() {
+    if (!confirm(`Replace this device's "${prettyInstance(instance)}" data with the latest published snapshot? Any unsaved local changes here will be lost.`)) return;
+    setStatus({ kind: 'loading' });
+    try {
+      await loadFromCloud();
+      setStatus({ kind: 'success' });
+    } catch (err) {
+      setStatus({ kind: 'error', message: err.message });
+    }
+  }
+  return (
+    <>
+      <button className="btn-secondary" onClick={load} disabled={status.kind === 'loading'}>
+        {status.kind === 'loading' ? 'Loading…' : '☁ Load from cloud'}
+      </button>
+      {status.kind === 'success' && (
+        <span className="text-xs self-center" style={{ color: 'var(--mex-green)' }}>✓ Loaded — now edit and republish.</span>
+      )}
+      {status.kind === 'error' && (
+        <span className="text-xs self-center" style={{ color: 'var(--mex-red)' }}>✗ {status.message}</span>
+      )}
+    </>
+  );
+}
+
 export default function Admin() {
-  const { state, dispatch, scoreboard, prizes, publishSnapshot, publishToCloud, instance } = useStore();
+  const { state, dispatch, scoreboard, prizes, publishSnapshot, publishToCloud, loadFromCloud, instance } = useStore();
   const shareUrl = buildInstanceUrl(instance, { share: true });
   const ownerUrl = buildInstanceUrl(instance, { share: false });
   const fileRef = useRef(null);
@@ -297,6 +324,7 @@ export default function Admin() {
         <div className="flex flex-wrap gap-2">
           <button className="btn-secondary" onClick={() => exportJSON(state)}>Export JSON</button>
           <button className="btn-secondary" onClick={() => fileRef.current?.click()}>Import JSON</button>
+          <LoadFromCloudButton loadFromCloud={loadFromCloud} instance={instance} />
           <input
             ref={fileRef} type="file" accept="application/json" className="hidden"
             onChange={async e => {

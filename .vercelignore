@@ -1,0 +1,5 @@
+# Local notes / token files — kept on disk, never uploaded with a deploy.
+*.rtf
+.env
+.env.*
+.DS_Store

@@ -3,6 +3,7 @@ import { useStore } from '../lib/store.jsx';
 import { useShareMode } from '../lib/shareMode.js';
 import { prettyInstance, DEFAULT_INSTANCE } from '../lib/instance.js';
 import InstanceSwitcher from './InstanceSwitcher.jsx';
+import Flag from './Flag.jsx';
 
 const ALL_TABS = [
   { to: '/', label: 'Dashboard', end: true, public: true },
@@ -35,7 +36,9 @@ export default function Layout({ children }) {
                 </span>
               </h1>
               <p className="text-xs flex items-center gap-1.5" style={{ color: 'var(--ink-soft)' }}>
-                <span>🇺🇸</span><span>🇲🇽</span><span>🇨🇦</span>
+                <Flag flag="🇺🇸" name="United States" w={20} style={{ height: '0.85em', width: 'auto' }} />
+                <Flag flag="🇲🇽" name="Mexico" w={20} style={{ height: '0.85em', width: 'auto' }} />
+                <Flag flag="🇨🇦" name="Canada" w={20} style={{ height: '0.85em', width: 'auto' }} />
                 <span className="opacity-50">·</span>
                 <span>{state.participants.length} players</span>
               </p>

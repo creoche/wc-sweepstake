@@ -8,7 +8,7 @@ export const DEFAULT_TEAMS = [
   { name: 'Spain', flag: '🇪🇸', pot: 1 },
   { name: 'Argentina', flag: '🇦🇷', pot: 1 },
   { name: 'France', flag: '🇫🇷', pot: 1 },
-  { name: 'England', flag: '🇬🇧', pot: 1 },
+  { name: 'England', flag: '🏴󠁧󠁢󠁥󠁮󠁧󠁿', pot: 1 },
   { name: 'Portugal', flag: '🇵🇹', pot: 1 },
   { name: 'Brazil', flag: '🇧🇷', pot: 1 },
   { name: 'Netherlands', flag: '🇳🇱', pot: 1 },
@@ -30,7 +30,7 @@ export const DEFAULT_TEAMS = [
   { name: 'Australia', flag: '🇦🇺', pot: 2 },
 
   // Pot 3
-  { name: 'Denmark', flag: '🇩🇰', pot: 3 },
+  { name: 'Sweden', flag: '🇸🇪', pot: 3 },
   { name: 'Norway', flag: '🇳🇴', pot: 3 },
   { name: 'Panama', flag: '🇵🇦', pot: 3 },
   { name: 'Egypt', flag: '🇪🇬', pot: 3 },
@@ -51,9 +51,9 @@ export const DEFAULT_TEAMS = [
   { name: 'Curaçao', flag: '🇨🇼', pot: 4 },
   { name: 'Haiti', flag: '🇭🇹', pot: 4 },
   { name: 'New Zealand', flag: '🇳🇿', pot: 4 },
-  { name: 'Jamaica', flag: '🇯🇲', pot: 4 },
-  { name: 'Bolivia', flag: '🇧🇴', pot: 4 },
-  { name: 'Suriname', flag: '🇸🇷', pot: 4 },
+  { name: 'Czech Republic', flag: '🇨🇿', pot: 4 },
+  { name: 'Bosnia and Herzegovina', flag: '🇧🇦', pot: 4 },
+  { name: 'Türkiye', flag: '🇹🇷', pot: 4 },
   { name: 'Iraq', flag: '🇮🇶', pot: 4 },
   { name: 'DR Congo', flag: '🇨🇩', pot: 4 },
 ];

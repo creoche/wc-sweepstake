@@ -2,6 +2,7 @@ import { useState, useMemo } from 'react';
 import { useStore } from '../lib/store.jsx';
 import { previewDraw, runDraw } from '../lib/draw.js';
 import DrawReveal from '../components/DrawReveal.jsx';
+import Flag from '../components/Flag.jsx';
 
 export default function Setup() {
   const { state, dispatch } = useStore();
@@ -144,7 +145,7 @@ export default function Setup() {
                 <ul className="space-y-1 text-sm">
                   {(state.assignments[p.id] || []).map(t => (
                     <li key={t.name} className="flex items-center gap-2">
-                      <span>{t.flag}</span>
+                      <Flag flag={t.flag} name={t.name} w={20} style={{ height: '1em', width: 'auto' }} />
                       <span>{t.name}</span>
                       <span className="badge-pot ml-auto">P{t.pot}</span>
                     </li>
@@ -158,7 +159,10 @@ export default function Setup() {
               <p className="text-sm text-stone-500 mb-1">Excluded from draw:</p>
               <div className="flex flex-wrap gap-2">
                 {state.excludedTeams.map(t => (
-                  <span key={t.name} className="badge-pot">{t.flag} {t.name}</span>
+                  <span key={t.name} className="badge-pot inline-flex items-center gap-1">
+                    <Flag flag={t.flag} name={t.name} w={20} style={{ height: '0.9em', width: 'auto' }} />
+                    {t.name}
+                  </span>
                 ))}
               </div>
             </div>
@@ -191,7 +195,7 @@ export default function Setup() {
               <ul className="space-y-1 text-sm">
                 {(teamsByPot[pot] || []).map(t => (
                   <li key={t.name} className="flex items-center gap-2">
-                    <span>{t.flag}</span>
+                    <Flag flag={t.flag} name={t.name} w={20} style={{ height: '1em', width: 'auto' }} />
                     <span className="flex-1">{t.name}</span>
                     <select
                       value={t.pot}
